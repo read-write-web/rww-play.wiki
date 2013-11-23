@@ -5,6 +5,6 @@
 * a JavaScript User Interface
 
 To get started consult the following pages
-* The page explaining how the wiki [stores information in the File-System](File-System)
-* How to install your [WebID Certificate](WebID-certificate)
-* How to [test interactions with rww-play using curl](Curl-Interactions) 
+* The page explaining how the wiki [stores information in the File-System](File System)
+* How to install your [WebID Certificate](WebID certificate)
+* How to [test interactions with rww-play using curl](Curl Interactions) 
