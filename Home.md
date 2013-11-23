@@ -8,4 +8,4 @@ To get started consult the following pages
 * The page explaining how rww-play [stores information in the File-System](wiki/File-System)
 * How to use the test [WebID Certificate](wiki/WebID-certificate) or create your own
 * How to [test interactions with rww-play using curl](wiki/Curl-Interactions). This is very important for developers.
-* How to explore the resources on stample with a browser 
+* How to explore the resources on rww-play with a browser 
