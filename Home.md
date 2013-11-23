@@ -2,7 +2,10 @@
 * [Linked Data Platform](http://www.w3.org/2012/ldp/wiki/Main_Page) spec, 
 * [WebID over TLS](https://dvcs.w3.org/hg/WebID/raw-file/tip/spec/index.html)
 * [Web Access Control](https://dvcs.w3.org/hg/WebID/raw-file/tip/spec/index.html)
-* a JavaScript User Interface
+* a simple JavaScript based User Interface
+* a CORS Proxy
+
+More to come.
 
 To get started consult the following pages
 * The page explaining how rww-play [stores information in the File-System](wiki/File-System)
