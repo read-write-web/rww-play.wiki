@@ -12,3 +12,5 @@ To get started consult the following pages
 * How to use the test [WebID Certificate](wiki/WebID-certificate) or create your own
 * How to [test interactions with rww-play using curl](wiki/Curl-Interactions). This is very important for developers.
 * How to explore the resources on rww-play with a browser 
+
+A very good overview of the technology used here is Andrei Vlad Sambra's thesis [Data Ownership and Interoperability for a Decentralized Social Semantic Web](http://myprofile-project.org/thesis/manuscript_en.pdf)
