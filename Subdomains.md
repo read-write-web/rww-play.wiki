@@ -6,7 +6,7 @@ the container is a subdomain of the parent domain. So
 > run -Dhttps.port=8443 -Dhttps.trustStore=noCA -Drww.subdomains=true -Dakka.loglevel=DEBUG -Dakka.debug.receive=on -Dsmtp.password=XXXXX
 ```
 
-== Some prerequists ==
+## Some prerequisites
 
 * Your router needs to have subdomains enabled ( reference needed )
 * your CA certificate needs to suport multiple subdomains
