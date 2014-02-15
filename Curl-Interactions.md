@@ -1,4 +1,4 @@
-This page describes a full interaction scenario with **rww-play** using curl.
+This page describes a full interaction scenario with **rww-play** using curl. WARNING: FOR DEVELOPERS only.
 
 [curl](http://en.wikipedia.org/wiki/CURL) is a very important tool for developers working on web projects.
 It is a very lightweight tool for HTTP interactions that allows one to test requests on the web. It is very useful for bug reports, as it makes it easy to set up situations to reproduce bugs without requiring a full browser installation. Since the point of rww-play is that the web is a peer to peer system, where servers can turn into clients and make requests to other servers, we don't want to presuppose a browser installation.
