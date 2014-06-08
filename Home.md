@@ -16,4 +16,4 @@ To get started consult the following pages
 
 A very good overview of the technology used here is Andrei Vlad Sambra's thesis [Data Ownership and Interoperability for a Decentralized Social Semantic Web](http://myprofile-project.org/thesis/manuscript_en.pdf)
 
-Check the [RoadMap] for things to do.
+Check the [[RoadMap]] for things to do.
