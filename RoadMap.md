@@ -22,9 +22,9 @@ with in a solid manner with all the type safety of scala.
 
   Ideally this would require nothing more of the server than that it support SPARQL.
 
-## Scala-JS wrapper for React
+## use Scala-JS wrapper for React for client code
 
-  React is very nice, but it requires one to write a lot of JS code which is error prone. A Scala-JS wrapper for React would be very nice. This would require though to write a macro to transform scala's XML notation into Reacts objects.
+  React is very nice, but it requires one to write a lot of JS code which is error prone. Luckily there is some initial development of a [Scala-JS wrapper for React]( https://github.com/xored/scala-js-react) in the works. This should make it much nicer to code the UI side of things.
 
 ## Write basic Apps
 
