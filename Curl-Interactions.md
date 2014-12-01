@@ -312,6 +312,14 @@ Succeeded
 
 And indeed it worked as shown by the `200 Ok` response. The card should now have the new name.
 
+Note that the original GET on the resource gave us the Allow header with the following values 
+```
+Allow: OPTIONS, GET, HEAD, SEARCH
+```
+and that this did not include `PATCH`, nor `DELETE` for the matter. That is because neither
+those methods are allowed by an anonymous user. An authenticated user would find those methods
+also listed. ( this is easier to verify in a browser )
+
 ### Creating a Resource
 
 Next we can publish a couch surfing opportunity using [HTTP's POST](http://www.w3.org/Protocols/rfc2616/rfc2616-sec9.html#sec9.5) method  [as explained by the LDP spec](https://dvcs.w3.org/hg/ldpwg/raw-file/default/ldp.html#ldpc-HTTP_POST)
@@ -466,4 +474,3 @@ Content-Length: 0
 ```
 
 Note that directories can only be deleted if all `ldp:created` resources were previously deleted.
-
