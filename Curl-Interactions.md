@@ -7,19 +7,138 @@ Some issues we have found are:
 * **the HTTPS connections don't work in WANT mode**: curl does not send a certificate if requested politely by the server. At this point it is different from many browsers.
 * **OSX Mavericks bug**: the `--cert` flag for curl no longer works and you will need to compile your own [for reasons explained in this bug report](http://curl.haxx.se/mail/archive-2013-10/0036.html). You can do this by using [the Fink Project](http://www.finkproject.org) or [Brew](http://brew.sh/).
 
+### Basic Linked Data
 
+The data in rww-play is stored as files on the file system, 
+just as with the main  Apache server. The example `test_www`
+directory contains the following files:
+
+```bash
+$ cd test_www/
+
+$ ls -al
+total 40
+drwxr-xr-x   2 hjs  staff   238  1 Dec 00:47 .
+drwxr-xr-x  19 hjs  staff  1054  1 Dec 00:03 ..
+-rw-r--r--   1 hjs  staff   722 23 Nov 21:35 .acl.ttl
+-rw-r--r--   1 hjs  staff    82 23 Nov 21:35 .ttl
+lrwxr-xr-x   1 hjs  staff     8 23 Nov 21:35 card -> card.ttl
+-rw-r--r--   1 hjs  staff   186 28 Nov 13:53 card.acl.ttl
+-rw-r--r--   1 hjs  staff   922  1 Dec 00:42 card.ttl
+```
+
+card here is a symbolic link to a default [Turtle](http://www.w3.org/TR/turtle/)
+representation. Once the server is started ( see [the front page](/read-write-web/rww-play),
+that file can be fetched using curl with the following curl command:
+( the `-i` so that we can see the headers returned, and the `-k` is there
+  so that we don't have trouble with the localhost non certified certificate
+  our server is using on the `https` port 8443)
+
+```
+$ curl -i -k https://localhost:8443/2013/card
+HTTP/1.1 200 OK
+Accept-Patch: application/sparql-update
+Access-Control-Allow-Origin: *
+Allow: OPTIONS, GET, HEAD, SEARCH
+Content-Type: text/turtle
+ETag: "1417390950000|Success(922)"
+Last-Modified: Sun, 30 Nov 2014 23:42:30 GMT
+Link: <http://www.w3.org/ns/ldp#Resource>; rel=type, <card.acl>; rel=acl
+Content-Length: 978
+
+
+<#me> <http://xmlns.com/foaf/0.1/knows> <http://bblfish.net/people/henry/card#me> .
+
+_:node1981hgchsx1 a <http://www.w3.org/ns/auth/cert#RSAPublicKey> ;
+	<http://www.w3.org/ns/auth/cert#modulus> "b7cb16af0aeec58a4c0c05e0504a334382a1db7a8a092057f97c271439f7ff8cfd469b615934fa401b4b320b756cf017e16c8ee0d5afceed1a54390738720c67813b765e1bf9e310809e133b7f7c2aca34e185c3bdcd42fc40d84772ad691f36b9078c8e0079f64089ae0adcaa80d4186cf683403d6485e578dbde161a82b4e34650cb77fd274fe84bb7ae488a3236f146178cf836cc701b1d3c40c0d7a8e838afc209e3b5c825fa9702017b52492f4cf4bdeb089726e2778eb63b8854c8b366b2c5425f5dec236c02c8e760b7303adfb2a94bf835c2e28901abeca292d7ca04c1ae3c377e2d2f3e011be76868d941678a18c2abf78f98f796f493f2a946cf2d"^^<http://www.w3.org/2001/XMLSchema#hexBinary> ;
+	<http://www.w3.org/ns/auth/cert#exponent> 65537 .
+
+<#me> <http://www.w3.org/ns/auth/cert#key> _:node1981hgchsx1 ;
+	<http://xmlns.com/foaf/0.1/name> "Me (StampleIO test webid)" ;
+	a <http://xmlns.com/foaf/0.1/Person> .
+```
+
+The server knows how to do content-negotiation, and can also serve the
+file in other formats such as [Json-Ld](http://www.w3.org/TR/json-ld/).
+We do this by telling the server that we accept that mime type in a header
+that we add with the `-H "Accept: application/ld+json"` parameter to curl  
+
+```bash
+$  curl -i -H "Accept: application/ld+json" -k https://localhost:8443/2013/card
+HTTP/1.1 200 OK
+Accept-Patch: application/sparql-update
+Access-Control-Allow-Origin: *
+Allow: OPTIONS, GET, HEAD, SEARCH
+Content-Type: application/ld+json
+ETag: "1417390950000|Success(922)"
+Last-Modified: Sun, 30 Nov 2014 23:42:30 GMT
+Link: <http://www.w3.org/ns/ldp#Resource>; rel=type, <card.acl>; rel=acl
+Content-Length: 1245
+
+{
+  "@graph" : [ {
+    "@id" : "#me",
+    "@type" : "http://xmlns.com/foaf/0.1/Person",
+    "http://www.w3.org/ns/auth/cert#key" : {
+      "@id" : "_:node1981hgchsx1"
+    },
+    "http://xmlns.com/foaf/0.1/knows" : {
+      "@id" : "http://bblfish.net/people/henry/card#me"
+    },
+    "http://xmlns.com/foaf/0.1/name" : "Me (StampleIO test webid)"
+  }, {
+    "@id" : "_:node1981hgchsx1",
+    "@type" : "http://www.w3.org/ns/auth/cert#RSAPublicKey",
+    "http://www.w3.org/ns/auth/cert#exponent" : {
+      "@type" : "http://www.w3.org/2001/XMLSchema#integer",
+      "@value" : "65537"
+    },
+    "http://www.w3.org/ns/auth/cert#modulus" : {
+      "@type" : "http://www.w3.org/2001/XMLSchema#hexBinary",
+      "@value" : "b7cb16af0aeec58a4c0c05e0504a334382a1db7a8a092057f97c271439f7ff8cfd469b615934fa401b4b320b756cf017e16c8ee0d5afceed1a54390738720c67813b765e1bf9e310809e133b7f7c2aca34e185c3bdcd42fc40d84772ad691f36b9078c8e0079f64089ae0adcaa80d4186cf683403d6485e578dbde161a82b4e34650cb77fd274fe84bb7ae488a3236f146178cf836cc701b1d3c40c0d7a8e838afc209e3b5c825fa9702017b52492f4cf4bdeb089726e2778eb63b8854c8b366b2c5425f5dec236c02c8e760b7303adfb2a94bf835c2e28901abeca292d7ca04c1ae3c377e2d2f3e011be76868d941678a18c2abf78f98f796f493f2a946cf2d"
+    }
+  } ]
+}
+```
+
+Those two representations are required by LDP, but we also provide others such as 
+the older `text/rdf+xml`. Try it out!
+
+Both of these representations determine exactly the same graph: They mean exactly the same
+thing, i.e. all worlds in which the one is true, the other is true too.
 
 ### Web Access Control
 
+At the top of the previous file we could find the following
 
-These files will then be mapped to HTTP resources such that each non acl resource will have an
-HTTP `Link` header of relation type `acl` pointing to an acl file, and the acl file itself will
-describe access to one or more resources, as shown here: ![Web ACL example diagram](doc/img/WebACL.jpg)
+```
+Link: <http://www.w3.org/ns/ldp#Resource>; rel=type, <card.acl>; rel=acl
+```
 
-Let us look at some of these files in more detail.
+This comes from the [Web Linking RFC 5988](https://tools.ietf.org/html/rfc5988). It
+described the resource with two relations, separated by the somewhat counterintuitive `,`
+character, which is usually thought to be weaker than `;` - but not in HTTP headers! 
+The two relations are:
+
+* `<> type <http://www.w3.org/ns/ldp#Resource>` : the resource we got is an ldp:Resource 
+* `<> acl <card.acl>`: the Acl for this resource is to be found at the relative url [card.acl](/read-write-web/rww-play/test_www/card.acl)
+
+`card.acl` is the Web Access Control graph for that resource. We can find it on the file system
+
+```Turtle
+$ cat card.acl.ttl 
+@prefix acl: <http://www.w3.org/ns/auth/acl#> . 
+
+[] acl:accessTo <card>, <card.ttl> ;
+	acl:agentClass <http://xmlns.com/foaf/0.1/Agent> ;
+	acl:mode acl:Read .
+
+<> acl:include <.acl> .
+``` 
 
 The acl for `card` just includes the acl for the directory/collection .
 (TODO: `wac:include` has not yet been defined in the [Web Access Control Ontology](http://www.w3.org/ns/auth/acl#))
+
 ```bash
 $ cat card.acl.ttl 
 @prefix wac: <http://www.w3.org/ns/auth/acl#> .
@@ -28,145 +147,171 @@ $ cat card.acl.ttl
 <> wac:include <.acl> .
 ```
 
-The acl for the directory allows access to all resources in the subdirectories of
-`test_www` when accessed from the web as `https://localhost:8443/2013/` only to
-the user authenticated as `<https://localhost:8443/2013/card#me>`. (TODO: wac:regex
-is not defined in it's namespace - requires standardisation.)
+You can also get the same file with curl with the command
+```bash
+$ curl -i -k https://localhost:8443/2013/card.acl
+```
+
+That file includes all the acts from the directory acl. And that
+says
 
 ```bash
 $ cat .acl.ttl 
 @prefix acl: <http://www.w3.org/ns/auth/acl#> . 
 @prefix foaf: <http://xmlns.com/foaf/0.1/> . 
 
-[] acl:accessToClass [ acl:regex "https://localhost:8443/2013/.*" ];  
-   acl:mode acl:Read, acl:Write; 
-   acl:agent <card#me> .  
+[] acl:accessToClass [ acl:regex "https://(\\w+\\.)?localhost:8443/.*[.]acl" ];
+   acl:mode acl:Read;
+   acl:agentClass foaf:Agent .
+
+[] acl:accessToClass [ acl:regex "https://(\\w+\\.)?localhost:8443/.*" ];
+   acl:mode acl:Write, acl:Read;
+   acl:agent <card#me> .
 ```
 
-Since `card`'s acl includes only the above directory acl,  `<card#me>` can read 
-that file. The following [curl](http://curl.haxx.se/docs/) command does not specify 
-the public and private keys to use for authentication and so fails:
+This says that all files on this server that refer to this ACL in their headers via the 
+ACL relation are readable by anyone ( foaf:Agent ), and writeable by the Agent 
+identified by the WebID whose relative uri is `<card#me>` i.e., since it is taken 
+from the resource `https://localhost:8443/2013/` by following [the URI specification on
+relative URI resolution](https://tools.ietf.org/html/rfc3986#section-5.2) 
+it is the agent referred to by `<https://localhost:8443/2013/card#me>` ( for more details see 
+[WebID Specification](http://www.w3.org/2005/Incubator/webid/spec/identity/#overview)
 
-```bash
-$ curl -i -k https://localhost:8443/2013/card
+So this is a quite usual setup: all the files on a web server a readable by
+everyone but only writeable by the administrator.
+
+### Updating a resource with PATCH
+
+Let's try that out. What happens when we try to PATCH the file.
+Say we want to change the name from the current "Me (StampleIO test webid)"
+to say "Henry Story". In the example directory we have a [SPARQL Updated](http://www.w3.org/TR/sparql11-update/) example
+
+```
+$ cat ../eg/card.update
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+DELETE DATA { <https://localhost:8443/2013/card#me> foaf:name "Me (StampleIO test webid)" . };
+
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+INSERT DATA { <https://localhost:8443/2013/card#me> foaf:name "Henry Story" . }
+```
+
+( I find it a bit odd that in SPARQL Update one has to write the PREFIX out twice, but
+you can submit comments for improvements )
+
+If we try to use the HTTP PATCH verb that the Linked Data Platform suggests we use
+then we get the following:
+
+```
+$ curl -X PATCH -k -i --data-binary @../eg/card.update \
+    -H "Content-Type: application/sparql-update; utf-8"  \
+    https://localhost:8443/2013/card
 curl: (56) SSL read: error:14094412:SSL routines:SSL3_READ_BYTES:sslv3 alert bad certificate, errno 0
 ```
 
-As curl does not allow `WANT` TLS connections, but only NEED, a failure to authenticate closes 
-the connection. Most browsers have the more friendly behavior allowing the server to return
-an HTTP error code and an explanatory body.
+We get ( only with curl ) a bizaare error. This is because curl does not allow `WANT` TLS connections, but only NEED, and so a failure to authenticate closes the connection. Most browsers have the more friendly behaviour allowing the server to return an HTTP error code and an explanatory body. 
 
-Requesting the same resource with a `curl` that knows which client certificate to use, the request
-goes through.
+Requesting the same resource with the right client certificate we get a more interesting answer
 
-```bash
-$ curl -i -k --cert ../eg/test-localhost.pem:test   https://localhost:8443/2013/card
-HTTP/1.1 200 OK
-Link: <https://localhost:8443/2013/card.acl>; rel=acl
-Content-Type: text/turtle
-Content-Length: 1005
+```
+$ curl -X PATCH -k -i --data-binary @../eg/card.update \
+  -H "Content-Type: application/sparql-update; utf-8"   \
+  --cert ../eg/test-localhost.pem:test  https://localhost:8443/2013/card
+HTTP/1.1 428 Precondition Required
+Content-Type: text/plain; charset=utf-8
+Content-Length: 38
 
-
-_:node1896efo11x1 a <http://www.w3.org/ns/auth/cert#RSAPublicKey> ;
-    <http://www.w3.org/ns/auth/cert#modulus> "A74A4CF7BD1261D930B9656CC1A457C79ABE6F86607DB76EF95FF024CA6B712DD03DDB178669562170D7CAA8431528E1139AE85D1E72B09BD552CAD0FA94225CACA9363D799A10C0269A7DD70E28AFE0971B8352048F5DFC55537480F334155CBA98434678A887457D6378D19C8C0E9F59CA99E21492308CE4510B68C12BA3002862E30839E7D91EE0F9BF1155E07854D99FE12A32B4FB03862466203BF0E5C0D3B90B5AB6B5CABA520811FD02097CE5680C1D8B55098C566C11066B37FE43A26FCD1AA93E7A9919446F39B0E3C0D6C1C9BEB509E86255101634CBE738C52553ACC14A7FE50D536BBA5F8D96BFE0B5DA33095466B61B4141CE91405838072477"^^<http://www.w3.org/2001/XMLSchema#hexBinary> ;
-    <http://www.w3.org/ns/auth/cert#exponent> "65537"^^<http://www.w3.org/2001/XMLSchema#integer> .
-
-<#me> <http://xmlns.com/foaf/0.1/name> "Your Name"^^<http://www.w3.org/2001/XMLSchema#string> ;
-    <http://www.w3.org/ns/auth/cert#key> _:node1896efo11x1 ;
-    <http://xmlns.com/foaf/0.1/knows> <http://bblfish.net/people/henry/card#me> .
+altering the resource requires an ETag
 ```
 
-
-Notice the `Link` header above. Every resource points to its ACL file in such a header.
-
-The client certificate in `../eg/test-localhost.pem` contains exactly the private key given in the above 
+The client certificate in `../eg/test-localhost.pem` contains exactly the public key given in the above 
 cert as you can see by comparing the modulus and exponents in both representations. This
 is what allows the authentication to go through, using the [WebID over TLS protocol](http://webid.info/spec/).
 
 ```bash
-$ openssl x509 -in ../eg/test-localhost.pem -inform pem -text
+$ $ openssl x509 -in ../eg/test-localhost.pem -inform pem -text
 Certificate:
     Data:
         Version: 3 (0x2)
-        Serial Number: 10306520952195172220 (0x8f081e3321b6c77c)
-    Signature Algorithm: sha1WithRSAEncryption
-        Issuer: O=\xE2\x88\x85, CN=WebID
+        Serial Number:
+            01:49:f1:d4:3d:e6
+        Signature Algorithm: sha1WithRSAEncryption
+        Issuer: CN=WebID, O={}
         Validity
-            Not Before: Nov 12 15:03:11 2013 GMT
-            Not After : Nov 12 15:13:11 2014 GMT
-        Subject: O=ReadWriteWeb, CN=tester@localhost
+            Not Before: Nov 27 15:07:38 2014 GMT
+            Not After : Nov 24 15:17:38 2024 GMT
+        Subject: dnQualifier=tester@localhost.edu
         Subject Public Key Info:
             Public Key Algorithm: rsaEncryption
-                Public-Key: (2048 bit)
-                Modulus:
-                    00:a7:4a:4c:f7:bd:12:61:d9:30:b9:65:6c:c1:a4:
-                    57:c7:9a:be:6f:86:60:7d:b7:6e:f9:5f:f0:24:ca:
-                    6b:71:2d:d0:3d:db:17:86:69:56:21:70:d7:ca:a8:
-                    43:15:28:e1:13:9a:e8:5d:1e:72:b0:9b:d5:52:ca:
-                    d0:fa:94:22:5c:ac:a9:36:3d:79:9a:10:c0:26:9a:
-                    7d:d7:0e:28:af:e0:97:1b:83:52:04:8f:5d:fc:55:
-                    53:74:80:f3:34:15:5c:ba:98:43:46:78:a8:87:45:
-                    7d:63:78:d1:9c:8c:0e:9f:59:ca:99:e2:14:92:30:
-                    8c:e4:51:0b:68:c1:2b:a3:00:28:62:e3:08:39:e7:
-                    d9:1e:e0:f9:bf:11:55:e0:78:54:d9:9f:e1:2a:32:
-                    b4:fb:03:86:24:66:20:3b:f0:e5:c0:d3:b9:0b:5a:
-                    b6:b5:ca:ba:52:08:11:fd:02:09:7c:e5:68:0c:1d:
-                    8b:55:09:8c:56:6c:11:06:6b:37:fe:43:a2:6f:cd:
-                    1a:a9:3e:7a:99:19:44:6f:39:b0:e3:c0:d6:c1:c9:
-                    be:b5:09:e8:62:55:10:16:34:cb:e7:38:c5:25:53:
-                    ac:c1:4a:7f:e5:0d:53:6b:ba:5f:8d:96:bf:e0:b5:
-                    da:33:09:54:66:b6:1b:41:41:ce:91:40:58:38:07:
-                    24:77
+            RSA Public Key: (2048 bit)
+                Modulus (2048 bit):
+                    00:b7:cb:16:af:0a:ee:c5:8a:4c:0c:05:e0:50:4a:
+                    33:43:82:a1:db:7a:8a:09:20:57:f9:7c:27:14:39:
+                    f7:ff:8c:fd:46:9b:61:59:34:fa:40:1b:4b:32:0b:
+                    75:6c:f0:17:e1:6c:8e:e0:d5:af:ce:ed:1a:54:39:
+                    07:38:72:0c:67:81:3b:76:5e:1b:f9:e3:10:80:9e:
+                    13:3b:7f:7c:2a:ca:34:e1:85:c3:bd:cd:42:fc:40:
+                    d8:47:72:ad:69:1f:36:b9:07:8c:8e:00:79:f6:40:
+                    89:ae:0a:dc:aa:80:d4:18:6c:f6:83:40:3d:64:85:
+                    e5:78:db:de:16:1a:82:b4:e3:46:50:cb:77:fd:27:
+                    4f:e8:4b:b7:ae:48:8a:32:36:f1:46:17:8c:f8:36:
+                    cc:70:1b:1d:3c:40:c0:d7:a8:e8:38:af:c2:09:e3:
+                    b5:c8:25:fa:97:02:01:7b:52:49:2f:4c:f4:bd:eb:
+                    08:97:26:e2:77:8e:b6:3b:88:54:c8:b3:66:b2:c5:
+                    42:5f:5d:ec:23:6c:02:c8:e7:60:b7:30:3a:df:b2:
+                    a9:4b:f8:35:c2:e2:89:01:ab:ec:a2:92:d7:ca:04:
+                    c1:ae:3c:37:7e:2d:2f:3e:01:1b:e7:68:68:d9:41:
+                    67:8a:18:c2:ab:f7:8f:98:f7:96:f4:93:f2:a9:46:
+                    cf:2d
                 Exponent: 65537 (0x10001)
         X509v3 extensions:
-            X509v3 Basic Constraints: 
-                CA:FALSE
+            X509v3 Subject Alternative Name: critical
+                URI:https://localhost:8443/2013/card#me
             X509v3 Key Usage: critical
-                Digital Signature, Non Repudiation, Key Encipherment, Key Agreement
+                Digital Signature, Non Repudiation, Key Encipherment, Key Agreement, Certificate Sign
+            X509v3 Basic Constraints: critical
+                CA:FALSE
             Netscape Cert Type: 
                 SSL Client, S/MIME
-            X509v3 Subject Alternative Name: 
-                URI:https://localhost:8443/2013/card#me
-            X509v3 Subject Key Identifier: 
-                A7:ED:1E:CB:82:50:7C:49:AA:60:84:D2:BA:C8:E4:A4:4A:D7:72:F7
     Signature Algorithm: sha1WithRSAEncryption
-         3c:e6:65:95:0e:05:32:8a:8b:83:a0:18:f7:fb:ff:2c:ac:15:
-         56:f5:65:42:f5:23:ad:3a:4a:45:fb:e8:4d:47:73:0e:41:b6:
-         78:fa:20:0f:c9:6d:b8:dd:7d:92:51:48:19:ee:67:5b:29:5c:
-         e1:61:18:8b:30:e5:4d:b9:31:31:9c:52:ab:b8:7e:26:99:94:
-         cd:c1:52:af:32:92:9e:49:27:8c:8c:8a:69:41:ce:84:37:87:
-         b7:e8:75:0c:a9:e2:19:36:fb:98:08:da:01:e5:3e:b2:ab:07:
-         ac:2d:76:be:a1:23:bd:1f:36:91:b9:5d:f2:ac:0d:40:56:dd:
-         72:7f
+        95:da:39:18:00:a5:7a:16:4f:cd:d2:b8:21:97:0e:e5:c7:20:
+        c1:50:21:66:e3:63:31:cf:72:f0:5b:9f:8d:57:a3:98:4f:21:
+        0f:a7:1c:3e:a3:39:64:e7:e4:ec:29:48:f7:a6:d3:fb:9c:99:
+        44:a3:44:12:3d:06:57:62:9b:9d:30:9a:7c:3c:35:6d:59:e3:
+        6e:3e:7a:e7:86:44:64:1e:16:04:8d:69:d1:f2:c4:05:e6:9b:
+        7b:f2:a4:cf:48:da:78:06:78:ff:14:be:90:b2:f7:8a:5d:ac:
+        55:da:18:25:c8:45:f1:7b:3e:f2:ab:c5:1f:13:5f:3c:9d:16:
+        a1:a8:5e:8f:4b:0c:ec:f8:71:4a:b5:86:4f:db:cd:87:c1:99:
+        75:9b:ff:34:4f:dc:da:ed:61:14:95:85:d5:6f:b3:c5:68:90:
+        9a:9f:32:23:1f:19:00:25:8c:6e:88:42:de:ad:2d:94:41:7a:
+        c4:96:6d:9f:68:a3:2f:4c:6c:99:de:6d:de:66:0f:84:fc:87:
+        9c:59:a7:d1:78:3a:5d:8d:75:32:93:a1:34:0c:b8:30:0f:ec:
+        9b:32:cc:90:b7:13:3d:a4:1f:3b:67:9a:74:ac:27:00:ed:ce:
+        0d:32:9b:f4:37:b2:18:ba:c9:49:a6:97:0c:e6:9c:e4:e9:48:
+        00:8f:df:3f
+-----BEGIN CERTIFICATE-----
 ```
 
-### Updating a resource with PATCH
+This server does not allow a patch without an `If-Match` header.
+( this should be something configurable ). When we made our original
+request to the card it came with an tag
 
-We would of course like to make the card world readable so that the certificate
-can be used to login to other servers too. To do this the user `<card#me>` can
-append to the `<card.acl.ttl>` file an authorization making `card` world readable,
-using an obvious subset of [SPARQL Update](http://www.w3.org/TR/sparql11-update/)
-
-```bash
-$ cat ../eg/card.acl.update 
-PREFIX foaf: <http://xmlns.com/foaf/0.1/>
-INSERT DATA {
-[] acl:accessTo <https://localhost:8443/2013/card> ;
-   acl:mode acl:Read;
-   acl:agentClass foaf:Agent .
-}
-$ curl -X PATCH -k -i --data-binary @../eg/card.acl.update -H "Content-Type: application/sparql-update; utf-8"  --cert ../eg/test-localhost.pem:test  https://localhost:8443/2013/card.acl
 ```
+ETag: "1417390950000|Success(922)"
+```
+so we need to use this in our PATCH request
 
-It is now possible to read the card without authentication
-
-```bash
-$ curl -i -k https://localhost:8443/2013/card
+```
+$ curl -X PATCH -k -i --data-binary @../eg/card.update -H "Content-Type: application/sparql-update; utf-8" -H 'If-Match: "1417390950000|Success(922)"'  --cert ../eg/test-localhost.pem:test  https://localhost:8443/2013/card
 HTTP/1.1 200 OK
-Link: <https://localhost:8443/2013/card.acl>; rel=acl
-Content-Type: text/turtle
-[...]
+Content-Type: text/plain; charset=utf-8
+User: https://localhost:8443/2013/card#me
+Content-Length: 9
+
+Succeeded
 ```
+
+And indeed it worked as shown by the `200 Ok` response. The card should now have the new name.
+
 ### Creating a Resource
 
 Next we can publish a couch surfing opportunity using [HTTP's POST](http://www.w3.org/Protocols/rfc2616/rfc2616-sec9.html#sec9.5) method  [as explained by the LDP spec](https://dvcs.w3.org/hg/ldpwg/raw-file/default/ldp.html#ldpc-HTTP_POST)
@@ -321,5 +466,4 @@ Content-Length: 0
 ```
 
 Note that directories can only be deleted if all `ldp:created` resources were previously deleted.
-
 
