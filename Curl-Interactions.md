@@ -301,7 +301,11 @@ ETag: "1417390950000|Success(922)"
 so we need to use this in our PATCH request
 
 ```
-$ curl -X PATCH -k -i --data-binary @../eg/card.update -H "Content-Type: application/sparql-update; utf-8" -H 'If-Match: "1417390950000|Success(922)"'  --cert ../eg/test-localhost.pem:test  https://localhost:8443/2013/card
+$ curl -X PATCH -k -i --data-binary @../eg/card.update \
+    -H "Content-Type: application/sparql-update; utf-8" \
+    -H 'If-Match: "1417390950000|Success(922)"'  \
+    --cert ../eg/test-localhost.pem:test  \
+    https://localhost:8443/2013/card
 HTTP/1.1 200 OK
 Content-Type: text/plain; charset=utf-8
 User: https://localhost:8443/2013/card#me
@@ -325,7 +329,9 @@ also listed. ( this is easier to verify in a browser )
 Next we can publish a couch surfing opportunity using [HTTP's POST](http://www.w3.org/Protocols/rfc2616/rfc2616-sec9.html#sec9.5) method  [as explained by the LDP spec](https://dvcs.w3.org/hg/ldpwg/raw-file/default/ldp.html#ldpc-HTTP_POST)
 
 ```bash
-$ curl -X POST -k -i -H "Content-Type: text/turtle; utf-8"  --cert ../eg/test-localhost.pem:test  -H "Slug: couch" -d @../eg/couch.ttl https://localhost:8443/2013/
+$ curl -X POST -k -i -H "Content-Type: text/turtle; utf-8"  \
+    --cert ../eg/test-localhost.pem:test  \
+    -H "Slug: couch" -d @../eg/couch.ttl https://localhost:8443/2013/  \
 HTTP/1.1 201 Created
 Location: https://localhost:8443/2013/couch
 Content-Length: 0
@@ -337,7 +343,8 @@ We can now look at the contents of the [https://localhost:8443/2013/](https://lo
 should see - and do - the new `couch` resource listed as having been created by ldp.
 
 ```bash
-$ curl -k -i -X GET --cert ../eg/test-localhost.pem:test https://localhost:8443/2013/
+$ curl -k -i -X GET \
+   --cert ../eg/test-localhost.pem:test https://localhost:8443/2013/
 HTTP/1.1 200 OK
 Link: <https://localhost:8443/2013/.acl>; rel=acl
 Content-Type: text/turtle
@@ -364,7 +371,8 @@ Notice also that the *LDPC* `</2013>` is described as having been made by Henry 
 We can find out about the ACL for this resource using HEAD (TODO: OPTIONS would be better, but is not implemented yet )
 
 ```bash
-$ curl -X HEAD -k -i --cert ../eg/test-localhost.pem:test https://localhost:8443/2013/couch
+$ curl -X HEAD -k -i --cert ../eg/test-localhost.pem:test \
+    https://localhost:8443/2013/couch
 HTTP/1.1 200 OK
 Link: <https://localhost:8443/2013/couch.acl>; rel=acl
 Content-Type: text/turtle
@@ -376,7 +384,10 @@ So we add the couch acl which gives access to that information in addition to th
 to two groups of people by patching the acl with [couch.acl.patch](eg/couch.acl.patch)
 
 ```bash
-$  curl -X PATCH -k -i -H "Content-Type: application/sparql-update; utf-8"  --cert ../eg/test-localhost.pem:test --data-binary @../eg/couch.acl.patch https://localhost:8443/2013/couch.acl
+$  curl -X PATCH -k -i -H "Content-Type: application/sparql-update; utf-8"  \
+    --cert ../eg/test-localhost.pem:test \
+    --data-binary @../eg/couch.acl.patch \
+    https://localhost:8443/2013/couch.acl
 HTTP/1.1 200 OK
 Content-Type: text/plain; charset=utf-8
 Content-Length: 9
@@ -407,7 +418,9 @@ WHERE {
      gr:description ?D .
 }
 
-$ curl -X POST -k -i -H "Content-Type: application/sparql-query; charset=UTF-8" --cert ../eg/test-localhost.pem:test --data-binary @../eg/couch.sparql https://localhost:8443/2013/couch
+$ curl -X SEARCH -k -i -H "Content-Type: application/sparql-query; charset=UTF-8" \
+    --cert ../eg/test-localhost.pem:test \
+    --data-binary @../eg/couch.sparql https://localhost:8443/2013/couch
 HTTP/1.1 200 OK
 Content-Type: application/sparql-results+xml
 Content-Length: 337
@@ -435,7 +448,8 @@ Finally if you no longer want the couch surfing opportunity to be published you 
 bad practice: it breaks the links that other people set up to your services )
 
 ```bash
-curl -k -i -X DELETE -H "Accept: text/turtle" --cert ../eg/test-localhost.pem:test https://localhost:8443/2013/couch
+curl -k -i -X DELETE -H "Accept: text/turtle" 
+   --cert ../eg/test-localhost.pem:test https://localhost:8443/2013/couch
 HTTP/1.1 200 OK
 Content-Length: 0
 ```
@@ -443,7 +457,9 @@ Content-Length: 0
 And so the resource no longer is listed in the LDPC
 
 ```bash
-$ curl -k -i -X GET --cert ../eg/test-localhost.pem:test https://localhost:8443/2013/
+$ curl -k -i -X GET \
+     --cert ../eg/test-localhost.pem:test \
+     https://localhost:8443/2013/
 HTTP/1.1 200 OK
 Link: <https://localhost:8443/2013/.acl>; rel=acl
 Content-Type: text/turtle
