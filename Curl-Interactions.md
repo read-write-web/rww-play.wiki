@@ -324,7 +324,7 @@ and that this did not include `PATCH`, nor `DELETE` for the matter. That is beca
 those methods are allowed by an anonymous user. An authenticated user would find those methods
 also listed. ( this is easier to verify in a browser )
 
-### Creating a Resource
+### Creating a data Resource
 
 Next we can publish a couch surfing opportunity using [HTTP's POST](http://www.w3.org/Protocols/rfc2616/rfc2616-sec9.html#sec9.5) method  [as explained by the LDP spec](https://dvcs.w3.org/hg/ldpwg/raw-file/default/ldp.html#ldpc-HTTP_POST)
 
@@ -402,6 +402,22 @@ $ curl -k -i -X GET -H "Accept: application/rdf+xml" --cert ../eg/test-localhost
 or if you  prefer rdf/xml over turtle as described by the [Content Negotiation section](http://www.w3.org/Protocols/rfc2616/rfc2616-sec12.html#sec12) of the HTTP1.1 spec:
 ```bash
 $ curl -k -i -X GET -H "Accept:application/rdf+xml;q=0.9,text/turtle;q=0.7" --cert ../eg/test-localhost.pem:test https://localhost:8443/2013/couch
+```
+
+### Creating a binary resource
+
+You can also upload binary resources though at present the mime types
+uplowdable are artificially limited, and it just requires one to 
+improve the `SupportedBinaryMimeExtensions` object.
+
+Here is how you can upload that Apache feather logo to your web site:
+
+```bash
+curl -X POST -k -i -H "Content-Type: image/png" \
+   --cert ../eg/test-localhost.pem:test \
+   -H "Slug: Apache-feather" 
+   --data-binary @../eg/apache-feather.png 
+   https://localhost:8443/2013/ 
 ```
 
 ### SPARQL Queries
