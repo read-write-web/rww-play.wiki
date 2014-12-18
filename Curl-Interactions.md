@@ -457,6 +457,34 @@ Content-Length: 337
 
 ```
 
+You can also send a [DESCRIBE query](http://www.w3.org/TR/sparql11-query/#describe) ( which sadly
+is not very well defined, so that it may not return the same with different SPARQL engines. This
+is what is returned with the sesame engine:
+
+```
+$ cat ../eg/card-describe.sparql 
+DESCRIBE <https://localhost:8443/2013/card#me>
+$ curl -X SEARCH -k -i -H "Content-Type: application/sparql-query; charset=UTF-8"     --cert ../eg/test-localhost.pem:test     --data-binary @../eg/card-describe.sparql https://localhost:8443/2013/card 
+HTTP/1.1 200 OK
+Content-Type: text/turtle
+User: http://xmlns.com/foaf/0.1/Agent
+Content-Length: 1121
+
+
+<https://localhost:8443/2013/card#me> a <http://xmlns.com/foaf/0.1/Person> ;
+	<http://xmlns.com/foaf/0.1/name> "Me (StampleIO test webid)" ;
+	<http://xmlns.com/foaf/0.1/knows> <http://bblfish.net/people/henry/card#me> ;
+	<http://www.w3.org/ns/auth/cert#key> _:node199fktmr7x1 .
+
+_:node199fktmr7x1 a <http://www.w3.org/ns/auth/cert#RSAPublicKey> ;
+	<http://www.w3.org/ns/auth/cert#exponent> 65537 ;
+	<http://www.w3.org/ns/auth/cert#modulus> "b7cb16af0aeec58a4c0c05e0504a334382a1db7a8a092057f97c271439f7ff8cfd469b615934fa401b4b320b756cf017e16c8ee0d5afceed1a54390738720c67813b765e1bf9e310809e133b7f7c2aca34e185c3bdcd42fc40d84772ad691f36b9078c8e0079f64089ae0adcaa80d4186cf683403d6485e578dbde161a82b4e34650cb77fd274fe84bb7ae488a3236f146178cf836cc701b1d3c40c0d7a8e838afc209e3b5c825fa9702017b52492f4cf4bdeb089726e2778eb63b8854c8b366b2c5425f5dec236c02c8e760b7303adfb2a94bf835c2e28901abeca292d7ca04c1ae3c377e2d2f3e011be76868d941678a18c2abf78f98f796f493f2a946cf2d"^^<http://www.w3.org/2001/XMLSchema#hexBinary> .
+
+<https://localhost:8443/2013/card> <http://xmlns.com/foaf/0.1/primaryTopic> <https://localhost:8443/2013/card#me> .
+```
+
+Note how this returns the [symmetric concise bounded description](http://www.w3.org/Submission/CBD/#alternatives), that is the subgraph of the graph consisting of all arcs going from the and into original URI, and the arc going from those nodes if the nodes are blank nodes, until it reaches either literals or URIs.
+
 ### DELETEing a resource
 
 Finally if you no longer want the couch surfing opportunity to be published you can `DELETE` it.
