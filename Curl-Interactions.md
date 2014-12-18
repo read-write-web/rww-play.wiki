@@ -109,21 +109,24 @@ thing, i.e. all worlds in which the one is true, the other is true too.
 
 ### Web Access Control
 
-At the top of the previous file we could find the following
+At the top of the GET response on `https://localhost:8443/2013/card` we found the following `Link` header
 
 ```
 Link: <http://www.w3.org/ns/ldp#Resource>; rel=type, <card.acl>; rel=acl
 ```
 
-This comes from the [Web Linking RFC 5988](https://tools.ietf.org/html/rfc5988). It
-described the resource with two relations, separated by the somewhat counterintuitive `,`
-character, which is usually thought to be weaker than `;` - but not in HTTP headers! 
-The two relations are:
+This is specified by the [Web Linking RFC 5988](https://tools.ietf.org/html/rfc5988). It
+described the resource as having two relations. Each is separated by the comma `,` character, which in HTTP headers is counterintuitively weaker than the semicolon `;` . The two relations are when expressed
+fully
 
 * `<> type <http://www.w3.org/ns/ldp#Resource>` : the resource we got is an ldp:Resource 
 * `<> acl <card.acl>`: the Acl for this resource is to be found at the relative url [card.acl](/read-write-web/rww-play/test_www/card.acl)
 
-`card.acl` is the Web Access Control graph for that resource. We can find it on the file system
+The second relation is saying then that `card.acl` is the Web Access Control graph for that resource. 
+
+Each resource in rww-play has an attached Access Control Resource which it points to as shown by this diagram ![Web ACL example diagram](doc/img/WebACL.jpg) 
+
+The content of the ACL is to be found on the file system
 
 ```Turtle
 $ cat card.acl.ttl 
