@@ -334,7 +334,7 @@ Next we can publish a couch surfing opportunity using [HTTP's POST](http://www.w
 ```bash
 $ curl -X POST -k -i -H "Content-Type: text/turtle; utf-8"  \
     --cert ../eg/test-localhost.pem:test  \
-    -H "Slug: couch" -d @../eg/couch.ttl https://localhost:8443/2013/  \
+    -H "Slug: couch" -d @../eg/couch.ttl https://localhost:8443/2013/
 HTTP/1.1 201 Created
 Location: https://localhost:8443/2013/couch
 Content-Length: 0
