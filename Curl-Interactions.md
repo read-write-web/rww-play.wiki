@@ -418,8 +418,8 @@ Here is how you can upload that Apache feather logo to your web site:
 ```bash
 curl -X POST -k -i -H "Content-Type: image/png" \
    --cert ../eg/test-localhost.pem:test \
-   -H "Slug: Apache-feather" 
-   --data-binary @../eg/apache-feather.png 
+   -H "Slug: Apache-feather" \
+   --data-binary @../eg/apache-feather.png \
    https://localhost:8443/2013/ 
 ```
 
@@ -495,7 +495,7 @@ Finally if you no longer want the couch surfing opportunity to be published you 
 bad practice: it breaks the links that other people set up to your services )
 
 ```bash
-curl -k -i -X DELETE -H "Accept: text/turtle" 
+curl -k -i -X DELETE -H "Accept: text/turtle" \
    --cert ../eg/test-localhost.pem:test https://localhost:8443/2013/couch
 HTTP/1.1 200 OK
 Content-Length: 0
