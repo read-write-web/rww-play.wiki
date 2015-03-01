@@ -355,7 +355,7 @@ Content-Length: 701
 
 
 <> <http://xmlns.com/foaf/0.1/maker> <http://bblfish.net/people/henry/card#me> ;
-	<http://www.w3.org/ns/ldp#created> <card> , <test/> , <couch> .
+	<http://www.w3.org/ns/ldp#contains> <card> , <test/> , <couch> .
 
 <test/> <http://www.w3.org/ns/posix/stat#mtime> "1382465690000"^^<http://www.w3.org/2001/XMLSchema#integer> ;
 	a <http://www.w3.org/ns/ldp#Container> .
@@ -514,7 +514,7 @@ Content-Length: 109
 
 
 <> a <http://www.w3.org/ns/ldp#Container> ;
-    <http://www.w3.org/ns/ldp#created> <card> , <raw/> , <test/> .
+    <http://www.w3.org/ns/ldp#contains> <card> , <raw/> , <test/> .
 ```
 
 ### Creating a Container
@@ -536,4 +536,4 @@ Location: https://localhost:8443/2013/XDir/
 Content-Length: 0
 ```
 
-Note that directories can only be deleted if all `ldp:created` resources were previously deleted.
+Note that directories can only be deleted if all `ldp:contains` resources were previously deleted.
