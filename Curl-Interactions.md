@@ -530,7 +530,11 @@ $ cat ../eg/newContainer.ttl
    foaf:topic "A container for some type X of resources";
    foaf:maker <../card#me> .
 
-$  curl -X POST -k -i -H "Content-Type: text/turtle; utf-8"  -H 'Link: <http://www.w3.org/ns/ldp#BasicContainer>; rel="type"' --cert ../eg/test-localhost.pem:test -H "Slug: XDir" -d @../eg/newContainer.ttl https://localhost:8443/2013/ 
+$  curl -X POST -k -i -H "Content-Type: text/turtle; utf-8"  \
+   -H 'Link: <http://www.w3.org/ns/ldp#BasicContainer>; rel="type"' \
+   --cert ../eg/test-localhost.pem:test \
+   -H "Slug: XDir" -d @../eg/newContainer.ttl \
+   https://localhost:8443/2013/ 
 
 HTTP/1.1 201 Created
 Location: https://localhost:8443/2013/XDir/
