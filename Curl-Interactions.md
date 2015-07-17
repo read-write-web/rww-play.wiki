@@ -530,10 +530,11 @@ $ cat ../eg/newContainer.ttl
    foaf:topic "A container for some type X of resources";
    foaf:maker <../card#me> .
 
-$ curl -X POST -k -i -H "Content-Type: text/turtle; utf-8"  --cert ../eg/test-localhost.pem:test -H "Slug: XDir" -d @../eg/newContainer.ttl https://localhost:8443/2013/
+$  curl -X POST -k -i -H "Content-Type: text/turtle; utf-8"  -H 'Link: <http://www.w3.org/ns/ldp#BasicContainer>; rel="type"' --cert ../eg/test-localhost.pem:test -H "Slug: XDir" -d @../eg/newContainer.ttl https://localhost:8443/2013/ 
+
 HTTP/1.1 201 Created
 Location: https://localhost:8443/2013/XDir/
 Content-Length: 0
 ```
 
-Note that directories can only be deleted if all `ldp:contains` resources were previously deleted.
+Note that directories can only be deleted if all `ldp:contains` resources were previously deleted. Also note that the `Link` header has to specify the type of the container and that according to [RFC 5988](https://tools.ietf.org/html/rfc5988) this has to be done with double quotes, so that the full `curl` command needs to be sent as single quote.
