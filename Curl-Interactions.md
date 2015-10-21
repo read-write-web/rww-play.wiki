@@ -208,16 +208,33 @@ then we get the following:
 $ curl -X PATCH -k -i --data-binary @../eg/card.update \
     -H "Content-Type: application/sparql-update; utf-8"  \
     https://localhost:8443/2013/card
+HTTP/1.1 401 Unauthorized
+Content-Type: text/html; charset=utf-8
+WWW-Authenticate: Signature realm="/"
+Content-Length: 3878
+...
+```
+
+You are asked to retry using [http-signatures](https://tools.ietf.org/html/draft-cavage-http-signatures-05) authentication. This is implemented in very few tools at the moment, so it is easier to use client certificate authentication.
+
+To try using the client certificate with `curl` we need to specify that we want to authorize with ClientCertificates like this:
+
+```
+$ curl -X PATCH -k -i --data-binary @../eg/card.update \
+    -H "Content-Type: application/sparql-update; utf-8"  \
+    -H "Authorization: ClientCertificate" \
+    https://localhost:8443/2013/card
 curl: (56) SSL read: error:14094412:SSL routines:SSL3_READ_BYTES:sslv3 alert bad certificate, errno 0
 ```
 
-We get ( only with curl ) a bizaare error. This is because curl does not allow `WANT` TLS connections, but only NEED, and so a failure to authenticate closes the connection. Most browsers have the more friendly behaviour allowing the server to return an HTTP error code and an explanatory body. 
+But this gives us an ugly error. This is because curl does not allow `WANT` TLS connections, but only NEED, and so a failure to authenticate closes the connection. Most browsers have the more friendly behaviour allowing the server to return an HTTP error code and an explanatory body, as we saw above.
 
 Requesting the same resource with the right client certificate we get a more interesting answer
 
 ```
 $ curl -X PATCH -k -i --data-binary @../eg/card.update \
   -H "Content-Type: application/sparql-update; utf-8"   \
+  -H "Authorization: ClientCertificate" \
   --cert ../eg/test-localhost.pem:test  https://localhost:8443/2013/card
 HTTP/1.1 428 Precondition Required
 Content-Type: text/plain; charset=utf-8
@@ -307,6 +324,7 @@ so we need to use this in our PATCH request
 $ curl -X PATCH -k -i --data-binary @../eg/card.update \
     -H "Content-Type: application/sparql-update; utf-8" \
     -H 'If-Match: "1417390950000|Success(922)"'  \
+    -H "Authorization: ClientCertificate" \
     --cert ../eg/test-localhost.pem:test  \
     https://localhost:8443/2013/card
 HTTP/1.1 200 OK
@@ -333,6 +351,7 @@ Next we can publish a couch surfing opportunity using [HTTP's POST](http://www.w
 
 ```bash
 $ curl -X POST -k -i -H "Content-Type: text/turtle; utf-8"  \
+    -H "Authorization: ClientCertificate" \
     --cert ../eg/test-localhost.pem:test  \
     -H "Slug: couch" -d @../eg/couch.ttl https://localhost:8443/2013/
 HTTP/1.1 201 Created
@@ -388,6 +407,7 @@ to two groups of people by patching the acl with [couch.acl.patch](eg/couch.acl.
 
 ```bash
 $  curl -X PATCH -k -i -H "Content-Type: application/sparql-update; utf-8"  \
+    -H "Authorization: ClientCertificate" \
     --cert ../eg/test-localhost.pem:test \
     --data-binary @../eg/couch.acl.patch \
     https://localhost:8443/2013/couch.acl
@@ -417,6 +437,7 @@ Here is how you can upload that Apache feather logo to your web site:
 
 ```bash
 curl -X POST -k -i -H "Content-Type: image/png" \
+   -H "Authorization: ClientCertificate" \
    --cert ../eg/test-localhost.pem:test \
    -H "Slug: Apache-feather" \
    --data-binary @../eg/apache-feather.png \
@@ -438,6 +459,7 @@ WHERE {
 }
 
 $ curl -X SEARCH -k -i -H "Content-Type: application/sparql-query; charset=UTF-8" \
+    -H "Authorization: ClientCertificate" \
     --cert ../eg/test-localhost.pem:test \
     --data-binary @../eg/couch.sparql https://localhost:8443/2013/couch
 HTTP/1.1 200 OK
@@ -467,7 +489,12 @@ is what is returned with the sesame engine:
 ```
 $ cat ../eg/card-describe.sparql 
 DESCRIBE <https://localhost:8443/2013/card#me>
-$ curl -X SEARCH -k -i -H "Content-Type: application/sparql-query; charset=UTF-8"     --cert ../eg/test-localhost.pem:test     --data-binary @../eg/card-describe.sparql https://localhost:8443/2013/card 
+$ curl -X SEARCH -k -i \
+    -H "Content-Type: application/sparql-query; charset=UTF-8" \
+    -H "Authorization: ClientCertificate" \
+    --cert ../eg/test-localhost.pem:test \
+    --data-binary @../eg/card-describe.sparql \
+    https://localhost:8443/2013/card 
 HTTP/1.1 200 OK
 Content-Type: text/turtle
 User: http://xmlns.com/foaf/0.1/Agent
@@ -496,6 +523,7 @@ bad practice: it breaks the links that other people set up to your services )
 
 ```bash
 curl -k -i -X DELETE -H "Accept: text/turtle" \
+   -H "Authorization: ClientCertificate" \
    --cert ../eg/test-localhost.pem:test https://localhost:8443/2013/couch
 HTTP/1.1 200 OK
 Content-Length: 0
@@ -506,6 +534,7 @@ And so the resource no longer is listed in the LDPC
 ```bash
 $ curl -k -i -X GET \
      --cert ../eg/test-localhost.pem:test \
+     -H "Authorization: ClientCertificate" \
      https://localhost:8443/2013/
 HTTP/1.1 200 OK
 Link: <https://localhost:8443/2013/.acl>; rel=acl
